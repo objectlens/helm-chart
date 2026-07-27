@@ -1,0 +1,30 @@
+# System Files
+.DS_Store
+._*
+Icon
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Environment Secrets
+.env
+.env.*
+
+# Helm-Specific Ignores
+*.tgz
+.helm/
+chart/charts/
+chart/charts/*.tgz
+
+# General Tooling & Build Cache
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
