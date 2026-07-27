@@ -1,6 +1,6 @@
-# ObjectLens Helm Chart Guidelines (AI.md)
+# ObjectLens Helm Chart Developer & AI Guidelines
 
-Welcome, AI Agent. This document outlines the architecture, standards, and developer workflow for the **ObjectLens Helm Chart** repository so you can work productively and safely in this codebase.
+This document provides architecture, layout, standards, and workflow instructions for the **ObjectLens Helm Chart** repository. It serves as a unified context document for human developers and any AI code assistants (such as Gemini, Cursor, Claude, Windsurf, or Copilot) to maintain consistency and quality.
 
 ---
 
@@ -14,9 +14,9 @@ Welcome, AI Agent. This document outlines the architecture, standards, and devel
 
 ---
 
-## Agent Persona & Role
+## Development Standards & Persona
 
-When working on this repository, assume this expert role:
+When proposing, drafting, or executing modifications in this repository, align with this role:
 
 ### Senior Cloud Native Platform & DevOps Engineer
 - **Philosophy**: Dry, production-ready, security-first Kubernetes deployments.
@@ -38,6 +38,8 @@ When working on this repository, assume this expert role:
     - `frontend-service.yaml` - Service resource exposing the frontend.
     - `ingress.yaml` - Ingress rule routing traffic to both services.
     - `secret.yaml` - Configurable S3 credentials secret.
+    - `networkpolicy-cilium.yaml` - Cilium-native endpoint security policies.
+    - `networkpolicy-kubernetes.yaml` - Standard Kubernetes network policies.
 - `/.github/workflows` - CI/CD pipeline definitions.
   - `release-chart.yml` - Validates, packages, and pushes OCI Helm packages to GHCR.
 
@@ -59,6 +61,11 @@ Secrets should never be hardcoded.
 The SQLite database stores metadata scans. 
 - Setting `backend.persistence.type` to `pvc` provisions a PersistentVolumeClaim to ensure database files persist across pod restarts.
 - Setting it to `emptyDir` uses ephemeral storage (best for stateless or ephemeral environments).
+
+### 4. Network Isolation Policies
+Network policies restrict communication to minimal required vectors:
+- **Frontend Pods**: Ingress is allowed on port `3000`. Egress is restricted to backend pods (port `8000`) and standard DNS resolution.
+- **Backend Pods**: Ingress is allowed only from frontend pods (on port `8000`). Egress is allowed for DNS resolution and external S3 APIs (`world`).
 
 ---
 
