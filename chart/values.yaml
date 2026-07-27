@@ -67,3 +67,11 @@ secret:
   cephS3SecretAccessKey: "replace-me"
   cephS3DefaultBucket: "replace-me"
   cephS3VerifySsl: "true"
+
+# Network Policy configuration
+networkPolicy:
+  # Enable network isolation for backend and frontend pods
+  enabled: false
+  # Network policy type. Supported: "cilium", "kubernetes"
+  type: "cilium"
+

@@ -58,6 +58,8 @@ You can customize your installation by overriding variables in a custom `values.
 | `secret.cephS3EndpointUrl` | S3 endpoint URL | `https://rgw.example.internal` |
 | `secret.cephS3AccessKeyId` | S3 access key ID | `replace-me` |
 | `secret.cephS3SecretAccessKey` | S3 secret access key | `replace-me` |
+| `networkPolicy.enabled` | Enable network isolation for backend and frontend pods | `false` |
+| `networkPolicy.type` | Network policy type (`cilium` or `kubernetes`) | `cilium` |
 
 For a complete list of settings, see [chart/values.yaml](./chart/values.yaml).
 
