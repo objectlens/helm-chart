@@ -11,6 +11,7 @@ This document provides architecture, layout, standards, and workflow instruction
 - **Application Components**: 
   - FastAPI service backend (`ghcr.io/kubehive-io/objectlens/service`)
   - Nuxt-based dashboard frontend (`ghcr.io/kubehive-io/objectlens/web-ui`)
+  - FastMCP-based Model Context Protocol server (`ghcr.io/kubehive-io/objectlens/mcp-server`)
 
 ---
 
@@ -36,7 +37,10 @@ When proposing, drafting, or executing modifications in this repository, align w
     - `backend-pvc.yaml` - Optional PersistentVolumeClaim for SQLite database storage.
     - `frontend-deployment.yaml` - Web UI dashboard deployment.
     - `frontend-service.yaml` - Service resource exposing the frontend.
-    - `ingress.yaml` - Ingress rule routing traffic to both services.
+    - `mcp-server-deployment.yaml` - Model Context Protocol server deployment.
+    - `mcp-server-service.yaml` - Service resource exposing the MCP server.
+    - `ingress.yaml` - Ingress rule routing traffic to exposed services (mutually exclusive with Gateway API).
+    - `httproute.yaml` - Gateway API routing resource (recommended primary routing mechanism, mutually exclusive with Ingress).
     - `secret.yaml` - Configurable S3 credentials secret.
     - `networkpolicy-cilium.yaml` - Cilium-native endpoint security policies.
     - `networkpolicy-kubernetes.yaml` - Standard Kubernetes network policies.
@@ -48,9 +52,10 @@ When proposing, drafting, or executing modifications in this repository, align w
 ## Key Architecture Patterns
 
 ### 1. Multi-tier Service Layout
-The chart splits ObjectLens into two logical tiers:
+The chart splits ObjectLens into three logical tiers:
 - **Backend**: Runs the API, writes to a local SQLite database file, and communicates with S3 storage.
 - **Frontend**: Runs the client-facing UI and proxies API requests to the backend.
+- **MCP Server**: FastMCP-based API bridging utility, running over SSE (Server-Sent Events) HTTP transport inside Kubernetes to expose toolsets to local/external AI agents.
 
 ### 2. S3 Credentials Management
 Secrets should never be hardcoded. 
@@ -62,10 +67,21 @@ The SQLite database stores metadata scans.
 - Setting `backend.persistence.type` to `pvc` provisions a PersistentVolumeClaim to ensure database files persist across pod restarts.
 - Setting it to `emptyDir` uses ephemeral storage (best for stateless or ephemeral environments).
 
-### 4. Network Isolation Policies
+### 4. Routing Protocols (Ingress vs Gateway API)
+Traffic can be routed using either standard Ingress or Kubernetes Gateway API (via `HTTPRoute` resources). 
+- **Primary Method**: Gateway API is the recommended and default primary routing path (`gateway.enabled = true`, `ingress.enabled = false`).
+- **Mutual Exclusivity**: You **must never** enable both routing mechanisms simultaneously. To prevent accidental double-routing configuration errors, both the Ingress and HTTPRoute templates include a fail-fast verification block:
+  ```yaml
+  {{- if and .Values.ingress.enabled .Values.gateway.enabled }}
+  {{- fail "Both Ingress and Gateway API cannot be enabled simultaneously. Please enable only one." }}
+  {{- end }}
+  ```
+
+### 5. Network Isolation Policies
 Network policies restrict communication to minimal required vectors:
 - **Frontend Pods**: Ingress is allowed on port `3000`. Egress is restricted to backend pods (port `8000`) and standard DNS resolution.
-- **Backend Pods**: Ingress is allowed only from frontend pods (on port `8000`). Egress is allowed for DNS resolution and external S3 APIs (`world`).
+- **Backend Pods**: Ingress is allowed only from frontend and mcp-server pods (on port `8000`). Egress is allowed for DNS resolution and external S3 APIs (`world`).
+- **MCP Server Pods**: Ingress is allowed on port `8000`. Egress is restricted to backend pods (port `8000`) and DNS resolution.
 
 ---
 

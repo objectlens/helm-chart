@@ -1,0 +1,38 @@
+{{- if and .Values.ingress.enabled .Values.gateway.enabled }}
+{{- fail "Both Ingress and Gateway API cannot be enabled simultaneously. Please enable only one." }}
+{{- end }}
+
+{{- if .Values.gateway.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "objectlens.fullname" . }}
+  labels:
+    {{- include "objectlens.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.gatewayName }}
+      namespace: {{ .Values.gateway.gatewayNamespace | default .Release.Namespace }}
+  hostnames:
+    {{- range .Values.gateway.hosts }}
+    - {{ .host | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "objectlens.fullname" . }}-frontend
+          port: {{ .Values.frontend.service.port }}
+          
+    {{- if .Values.mcpServer.enabled }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /mcp
+      backendRefs:
+        - name: {{ include "objectlens.fullname" . }}-mcp-server
+          port: {{ .Values.mcpServer.service.port }}
+    {{- end }}
+{{- end }}

@@ -52,8 +52,12 @@ You can customize your installation by overriding variables in a custom `values.
 | `backend.persistence.pvc.storageClass` | StorageClass name for database PVC | `""` |
 | `frontend.replicaCount` | Number of frontend replicas | `1` |
 | `frontend.image.repository` | Frontend container image | `ghcr.io/kubehive-io/objectlens/web-ui` |
-| `ingress.enabled` | Whether to create an Ingress resource | `true` |
+| `ingress.enabled` | Whether to create an Ingress resource (cannot be used with Gateway API) | `false` |
 | `ingress.hosts[0].host` | Ingress hostname | `objectlens.local` |
+| `gateway.enabled` | Enable Gateway API HTTPRoute routing (recommended primary path) | `true` |
+| `gateway.gatewayName` | Name of the Gateway to attach the HTTPRoute to | `objectlens-gateway` |
+| `mcpServer.enabled` | Enable the Model Context Protocol (MCP) server | `false` |
+| `mcpServer.service.port` | Port of the MCP server service | `8000` |
 | `secret.create` | Generate S3 credentials secret automatically | `true` |
 | `secret.cephS3EndpointUrl` | S3 endpoint URL | `https://rgw.example.internal` |
 | `secret.cephS3AccessKeyId` | S3 access key ID | `replace-me` |

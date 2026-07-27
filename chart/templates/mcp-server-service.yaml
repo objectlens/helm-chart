@@ -1,0 +1,18 @@
+{{- if .Values.mcpServer.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "objectlens.fullname" . }}-mcp-server
+  labels:
+    {{- include "objectlens.labels" . | nindent 4 }}
+    component: mcp-server
+spec:
+  type: ClusterIP
+  ports:
+    - name: sse
+      port: {{ .Values.mcpServer.service.port }}
+      targetPort: 8000
+  selector:
+    {{- include "objectlens.selectorLabels" . | nindent 4 }}
+    component: mcp-server
+{{- end }}

@@ -43,9 +43,9 @@ frontend:
     # Override the backend API URL. Defaults to the backend service.
     apiBaseUrl: ""
 
-# Ingress resource configuration
+# Ingress resource configuration (Note: Cannot be enabled if gateway is enabled)
 ingress:
-  enabled: true
+  enabled: false
   className: ""
   annotations: {}
   hosts:
@@ -74,4 +74,29 @@ networkPolicy:
   enabled: false
   # Network policy type. Supported: "cilium", "kubernetes"
   type: "cilium"
+
+# Gateway API configuration (Recommended primary routing path)
+gateway:
+  # Enable Kubernetes Gateway API HTTPRoute routing
+  enabled: true
+  # Name of the Gateway to attach the HTTPRoute to
+  gatewayName: "objectlens-gateway"
+  # Namespace of the Gateway (defaults to active release namespace if empty)
+  gatewayNamespace: ""
+  hosts:
+    - host: objectlens.local
+
+# MCP Server service and deployment configuration
+mcpServer:
+  # Enable the Model Context Protocol (MCP) server
+  enabled: false
+  replicaCount: 1
+  image:
+    repository: ghcr.io/kubehive-io/objectlens/mcp-server
+    tag: ""
+    sha: ""
+    pullPolicy: Always
+  service:
+    port: 8000
+
 
